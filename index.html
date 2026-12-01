@@ -2,9 +2,740 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Hola Mundo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitcoin, explicado fácil</title>
+  <meta name="description" content="Guía educativa y sencilla para entender cómo funciona Bitcoin, sin conocimientos técnicos.">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --bg-alt: #f3f1ec;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --muted: #5b5b63;
+      --border: #e4e1da;
+      --accent: #e8850c;
+      --accent-strong: #c96f00;
+      --accent-soft: #fdf0dd;
+      --ok: #1f8a4c;
+      --ok-soft: #e3f4ea;
+      --bad: #c4352b;
+      --bad-soft: #fbe6e4;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+      --radius: 16px;
+      --nav-h: 64px;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111114; --bg-alt: #17171b; --surface: #1e1e23; --text: #ececf0; --muted: #a1a1ab;
+        --border: #2e2e35; --accent: #f7a23b; --accent-strong: #ffb85c; --accent-soft: #2d2216;
+        --ok: #4cc584; --ok-soft: #15291e; --bad: #ff6b5f; --bad-soft: #321a18;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #111114; --bg-alt: #17171b; --surface: #1e1e23; --text: #ececf0; --muted: #a1a1ab;
+      --border: #2e2e35; --accent: #f7a23b; --accent-strong: #ffb85c; --accent-soft: #2d2216;
+      --ok: #4cc584; --ok-soft: #15291e; --bad: #ff6b5f; --bad-soft: #321a18;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+      transition: background .3s, color .3s;
+    }
+    a { color: var(--accent-strong); }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 .5rem; }
+    h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
+    p { margin: 0 0 1rem; }
+    code, .mono { font-family: var(--mono); font-size: .88em; }
+
+    /* ---------- Navegación ---------- */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; height: var(--nav-h); z-index: 50;
+      display: flex; align-items: center; gap: 12px; padding: 0 16px;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); white-space: nowrap; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .nav-links { display: flex; gap: 2px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+    .nav-links a {
+      display: block; padding: 6px 10px; border-radius: 999px; font-size: .86rem;
+      color: var(--muted); text-decoration: none; transition: background .2s, color .2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--bg-alt); }
+    .nav-links a.active { color: var(--accent-strong); background: var(--accent-soft); }
+    .icon-btn {
+      width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer; display: grid; place-items: center;
+    }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .menu-btn { display: none; }
+    .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+    @media (max-width: 1100px) {
+      .menu-btn { display: grid; margin-left: auto; }
+      .nav-links {
+        position: fixed; top: var(--nav-h); left: 0; right: 0; flex-direction: column; gap: 0;
+        background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 16px 16px;
+        transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s ease;
+      }
+      .nav-links.open { transform: none; opacity: 1; pointer-events: auto; }
+      .nav-links a { padding: 12px 14px; font-size: 1rem; border-radius: 10px; }
+    }
+
+    /* ---------- Layout ---------- */
+    main { padding-top: var(--nav-h); }
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+    section { padding: 72px 0; }
+    section:nth-of-type(even) { background: var(--bg-alt); }
+    .kicker { display: inline-block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-strong); margin-bottom: .5rem; }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .card p:last-child { margin-bottom: 0; }
+    .card .emoji { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .analogy {
+      margin-top: 24px; padding: 18px 20px; border-radius: var(--radius);
+      background: var(--accent-soft); border-left: 4px solid var(--accent);
+    }
+    .analogy strong:first-child { color: var(--accent-strong); }
+    .analogy p:last-child { margin-bottom: 0; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 96px 0 72px; text-align: center; background: radial-gradient(ellipse at top, var(--accent-soft), transparent 65%); }
+    .hero h1 { font-size: clamp(2.2rem, 7vw, 3.8rem); margin: 0 0 1rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero .lead { margin: 0 auto 1.5rem; }
+    .coin {
+      width: 96px; height: 96px; margin: 0 auto 24px; border-radius: 50%;
+      background: linear-gradient(145deg, #ffb547, #e8850c); color: #fff; font-size: 54px; font-weight: 800;
+      display: grid; place-items: center; box-shadow: 0 12px 32px rgba(232,133,12,.35);
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: translateY(-8px) rotate(-6deg); } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: none;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 1rem; text-decoration: none; cursor: pointer;
+      transition: transform .15s, background .2s;
+    }
+    .btn:hover { background: var(--accent-strong); transform: translateY(-1px); }
+    .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn.ghost:hover { background: var(--surface); }
+    .btn.small { padding: 8px 14px; font-size: .9rem; }
+
+    .disclaimer {
+      display: flex; gap: 12px; align-items: flex-start; text-align: left; max-width: 720px; margin: 32px auto 0;
+      padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-size: .92rem; color: var(--muted);
+    }
+    .disclaimer strong { color: var(--text); }
+
+    /* ---------- Pasos (transacción) ---------- */
+    .steps { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: step; display: grid; gap: 14px; }
+    .steps li {
+      counter-increment: step; position: relative; padding: 18px 20px 18px 68px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 18px; top: 18px; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700;
+    }
+    .steps li p { margin: 0; color: var(--muted); }
+
+    /* ---------- Demo blockchain ---------- */
+    .demo { margin-top: 32px; padding: 24px; border-radius: var(--radius); border: 1px dashed var(--accent); background: var(--surface); }
+    .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px; }
+    .demo-head h3 { margin: 0; font-size: 1.25rem; }
+    .demo-hint { color: var(--muted); font-size: .95rem; margin: 0 0 16px; }
+    .chain { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; }
+    .block {
+      flex: 0 0 270px; scroll-snap-align: start; border-radius: 14px; padding: 16px; position: relative;
+      border: 2px solid var(--ok); background: var(--ok-soft); transition: background .3s, border-color .3s;
+    }
+    .block.invalid { border-color: var(--bad); background: var(--bad-soft); }
+    .block + .block::before {
+      content: "🔗"; position: absolute; left: -15px; top: 50%; transform: translateY(-50%); font-size: 14px;
+    }
+    .block-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .block-title { font-weight: 700; }
+    .badge { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--ok); color: #fff; }
+    .block.invalid .badge { background: var(--bad); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 3px; }
+    .field textarea, .field input {
+      width: 100%; font: inherit; font-size: .92rem; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical;
+    }
+    .field textarea:focus, .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .hash { font-family: var(--mono); font-size: .72rem; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+    .hash .zeros { color: var(--ok); font-weight: 700; }
+    .block.invalid .hash.self { color: var(--bad); }
+    .block .btn { width: 100%; justify-content: center; margin-top: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .88rem; color: var(--muted); margin-top: 8px; }
+    .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .legend .l-ok::before { background: var(--ok); }
+    .legend .l-bad::before { background: var(--bad); }
+
+    /* ---------- Hash mini demo ---------- */
+    .hash-demo { display: grid; gap: 10px; }
+    .hash-demo input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .hash-out { font-family: var(--mono); font-size: .8rem; word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg-alt); border: 1px solid var(--border); }
+
+    /* ---------- Claves ---------- */
+    .keys { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
+    @media (max-width: 700px) { .keys { grid-template-columns: 1fr; } }
+    .key-card h3 { display: flex; align-items: center; gap: 8px; }
+    .tag { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag.share { background: var(--ok-soft); color: var(--ok); }
+    .tag.secret { background: var(--bad-soft); color: var(--bad); }
+
+    /* ---------- Halving ---------- */
+    .halving { margin-top: 32px; }
+    .halving input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 4px; }
+    .ticks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+    .stat { padding: 14px 16px; border-radius: 12px; background: var(--bg-alt); border: 1px solid var(--border); }
+    .stat .label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .stat .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bar { height: 14px; border-radius: 999px; background: var(--bg-alt); border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #ffc062); transition: width .5s ease; }
+    .bar-caption { font-size: .88rem; color: var(--muted); margin-top: 6px; }
+    .rewards { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 20px; }
+    .rewards div { flex: 1; background: var(--border); border-radius: 6px 6px 0 0; position: relative; transition: background .3s; min-height: 3px; }
+    .rewards div.on { background: var(--accent); }
+    .rewards div span { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: .7rem; color: var(--muted); }
+
+    /* ---------- Pros / contras / FAQ ---------- */
+    .two { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
+    @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+    .list { margin: 0; padding-left: 1.1rem; }
+    .list li { margin-bottom: .5rem; }
+    .pros h3 { color: var(--ok); }
+    .cons h3 { color: var(--bad); }
+    .faq { margin-top: 32px; display: grid; gap: 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 18px; }
+    summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--accent); transition: transform .2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { color: var(--muted); }
+
+    footer { padding: 40px 0; border-top: 1px solid var(--border); font-size: .9rem; color: var(--muted); text-align: center; }
+
+    /* ---------- Animaciones al hacer scroll ---------- */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .no-js .reveal { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .coin { animation: none; }
+    }
+  </style>
 </head>
-<body>
-  <h1>¡Hola, mundooS!</h1>
+<body class="no-js">
+
+  <nav class="nav" aria-label="Principal">
+    <a class="brand" href="#inicio"><span class="brand-logo" aria-hidden="true">₿</span> Bitcoin fácil</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#que-es">Qué es</a></li>
+      <li><a href="#transaccion">Transacciones</a></li>
+      <li><a href="#blockchain">Blockchain</a></li>
+      <li><a href="#mineria">Minería</a></li>
+      <li><a href="#billeteras">Billeteras</a></li>
+      <li><a href="#halving">21 millones</a></li>
+      <li><a href="#faq">Riesgos y FAQ</a></li>
+    </ul>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-btn" aria-label="Cambiar modo claro/oscuro">
+      <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <div class="progress" id="progress"></div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <header class="hero" id="inicio">
+      <div class="container">
+        <div class="coin" aria-hidden="true">₿</div>
+        <h1>Bitcoin, <span>explicado fácil</span></h1>
+        <p class="lead">Qué es, cómo se mueve y por qué funciona sin un banco detrás. Sin jerga técnica, con ejemplos de la vida diaria y una demo que puedes tocar.</p>
+        <a class="btn" href="#que-es">Empezar ↓</a>
+        <div class="disclaimer" role="note">
+          <span aria-hidden="true">📚</span>
+          <div><strong>Contenido educativo.</strong> Esta página explica cómo funciona la tecnología. No es asesoramiento financiero ni una recomendación para comprar, vender o invertir en Bitcoin ni en ningún otro activo.</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. QUÉ ES -->
+    <section id="que-es">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">1 · Lo básico</span>
+          <h2>Qué es Bitcoin</h2>
+          <p class="lead">Bitcoin es dinero digital que funciona sin bancos ni gobiernos en medio. En lugar de que una empresa lleve las cuentas, las lleva una red de miles de ordenadores repartidos por todo el mundo.</p>
+        </div>
+        <div class="grid">
+          <div class="card reveal"><span class="emoji">🌍</span><h3>Sin jefe</h3><p>Nadie lo controla en solitario. Las reglas están en un programa abierto que cualquiera puede revisar.</p></div>
+          <div class="card reveal"><span class="emoji">📒</span><h3>Un libro de cuentas compartido</h3><p>Todas las operaciones se apuntan en un registro público que tienen copiado miles de ordenadores.</p></div>
+          <div class="card reveal"><span class="emoji">🔢</span><h3>Cantidad limitada</h3><p>Nunca existirán más de 21 millones de bitcoins. Nadie puede “imprimir” más.</p></div>
+          <div class="card reveal"><span class="emoji">✂️</span><h3>Divisible</h3><p>Un bitcoin se puede partir en 100 millones de trocitos llamados <em>satoshis</em>. No hace falta comprar uno entero.</p></div>
+        </div>
+        <div class="analogy reveal">
+          <p><strong>Analogía:</strong> imagina un grupo de amigos que, en vez de confiar en que uno guarde la libreta de “quién debe qué”, tiene <em>cada uno</em> una copia idéntica. Si alguien intenta hacer trampa en la suya, las demás no coinciden y todos se dan cuenta.</p>
+          <p>Bitcoin fue creado en 2009 por alguien que firmó como <strong>Satoshi Nakamoto</strong>, cuya identidad real sigue siendo desconocida.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRANSACCIÓN -->
+    <section id="transaccion">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">2 · Enviar dinero</span>
+          <h2>Cómo funciona una transacción</h2>
+          <p class="lead">Supón que Ana quiere enviar 0,01 bitcoins a Luis. Esto es lo que pasa, paso a paso:</p>
+        </div>
+        <ol class="steps">
+          <li class="reveal"><h3>Ana prepara el envío</h3><p>Desde su app (su billetera) escribe la dirección de Luis y la cantidad. Es como rellenar un cheque.</p></li>
+          <li class="reveal"><h3>Lo firma con su clave secreta</h3><p>La app “firma” la orden de forma digital. Esa firma demuestra que el dinero es de Ana sin revelar su clave.</p></li>
+          <li class="reveal"><h3>Lo anuncia a la red</h3><p>La orden se envía a miles de ordenadores, que comprueban que la firma es válida y que Ana tiene saldo suficiente.</p></li>
+          <li class="reveal"><h3>Espera en la “sala de espera”</h3><p>Las transacciones pendientes esperan a que un minero las meta en el siguiente bloque. Pagar una comisión más alta suele hacer que vaya antes.</p></li>
+          <li class="reveal"><h3>Entra en un bloque</h3><p>Aproximadamente cada 10 minutos se añade un bloque nuevo con un montón de transacciones. La de Ana queda apuntada para siempre.</p></li>
+          <li class="reveal"><h3>Confirmada</h3><p>Cada bloque que se añade después funciona como una confirmación extra. Tras unas pocas, se considera prácticamente imposible de deshacer.</p></li>
+        </ol>
+        <div class="analogy reveal">
+          <p><strong>Analogía:</strong> es como enviar una carta certificada: la firmas, la entregas en correos, y en lugar de un solo cartero hay miles de testigos que apuntan que la enviaste. Una vez registrada, no se puede “desenviar”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BLOCKCHAIN -->
+    <section id="blockchain">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">3 · El registro</span>
+          <h2>La blockchain (cadena de bloques)</h2>
+          <p class="lead">La blockchain es el libro de cuentas de Bitcoin. Está formado por “páginas” (bloques) y cada página lleva escrita la huella de la anterior. Por eso están encadenadas.</p>
+        </div>
+        <div class="grid">
+          <div class="card reveal">
+            <span class="emoji">🫆</span><h3>¿Qué es una “huella” (hash)?</h3>
+            <p>Es un código que se calcula a partir de un contenido. Si cambias una sola letra, la huella cambia por completo. Pruébalo:</p>
+            <div class="hash-demo">
+              <input id="hash-input" type="text" value="Hola, Bitcoin" aria-label="Texto para calcular su huella">
+              <div class="hash-out" id="hash-output" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="card reveal">
+            <span class="emoji">⛓️</span><h3>¿Por qué no se puede hacer trampa?</h3>
+            <p>Si alguien modifica un bloque antiguo, su huella cambia. Entonces el bloque siguiente ya no “encaja”, y el siguiente tampoco… Toda la cadena posterior queda rota y la red lo rechaza.</p>
+          </div>
+        </div>
+
+        <div class="demo reveal" id="demo">
+          <div class="demo-head">
+            <h3>🧪 Demo: rompe la cadena</h3>
+            <button class="btn ghost small" id="reset-chain">Restablecer</button>
+          </div>
+          <p class="demo-hint">Cambia el texto de cualquier bloque y verás cómo ese bloque y <strong>todos los siguientes</strong> se vuelven rojos. Para “arreglarlos” tendrías que pulsar <em>Minar</em> en cada uno (en la red real eso costaría una cantidad enorme de energía). Un bloque es válido si su huella empieza por <code>000</code> y encaja con el anterior.</p>
+          <div class="chain" id="chain"></div>
+          <div class="legend"><span class="l-ok">Bloque válido</span><span class="l-bad">Bloque inválido</span><span>Desliza horizontalmente para ver todos →</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MINERÍA -->
+    <section id="mineria">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">4 · Seguridad</span>
+          <h2>La minería y la prueba de trabajo</h2>
+          <p class="lead">Los “mineros” son ordenadores que compiten para añadir el siguiente bloque. Para ganar tienen que resolver un acertijo que solo se resuelve probando, probando y probando.</p>
+        </div>
+        <div class="grid">
+          <div class="card reveal"><span class="emoji">🎲</span><h3>El acertijo</h3><p>Hay que encontrar un número (el <em>nonce</em>) que haga que la huella del bloque empiece por muchos ceros. No hay atajo: solo prueba y error, billones de veces por segundo.</p></div>
+          <div class="card reveal"><span class="emoji">✅</span><h3>Difícil de hacer, fácil de comprobar</h3><p>Encontrar la solución cuesta muchísimo; comprobarla es instantáneo. Así todos pueden verificar que el minero hizo el trabajo.</p></div>
+          <div class="card reveal"><span class="emoji">🏆</span><h3>La recompensa</h3><p>Quien gana se lleva bitcoins nuevos (así es como se crean) más las comisiones de las transacciones del bloque.</p></div>
+          <div class="card reveal"><span class="emoji">⚖️</span><h3>Dificultad que se ajusta</h3><p>Cada unas dos semanas la red ajusta la dificultad para que, de media, salga un bloque cada 10 minutos, haya más o menos mineros.</p></div>
+        </div>
+        <div class="analogy reveal">
+          <p><strong>Analogía:</strong> es como una lotería en la que, para comprar cada boleto, tienes que gastar electricidad. Quien quisiera reescribir la historia tendría que “volver a ganar” todas esas loterías más rápido que el resto del mundo junto. Eso es lo que hace a Bitcoin tan difícil de atacar.</p>
+          <p>¿Quieres verlo? En la demo de arriba, el botón <em>Minar</em> hace exactamente esto: prueba números hasta que la huella empieza por <code>000</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BILLETERAS -->
+    <section id="billeteras">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">5 · Tu acceso</span>
+          <h2>Billeteras, claves públicas y privadas</h2>
+          <p class="lead">Una billetera de Bitcoin no guarda monedas dentro: los bitcoins siempre están en la blockchain. Lo que guarda es la <strong>llave</strong> que te permite moverlos.</p>
+        </div>
+        <div class="keys">
+          <div class="card key-card reveal">
+            <h3>📬 Clave pública / dirección <span class="tag share">Se puede compartir</span></h3>
+            <p>Es como tu número de cuenta o la ranura de un buzón: cualquiera puede verla y enviarte dinero a ella.</p>
+          </div>
+          <div class="card key-card reveal">
+            <h3>🔑 Clave privada <span class="tag secret">¡Nunca la compartas!</span></h3>
+            <p>Es la llave que abre el buzón. Quien la tenga puede mover tus bitcoins. Si la pierdes, nadie te la puede recuperar.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card reveal"><span class="emoji">📝</span><h3>Frase de recuperación</h3><p>Muchas billeteras te dan 12 o 24 palabras. Son una copia de seguridad de tu clave privada: guárdalas en papel, en un lugar seguro y sin fotos.</p></div>
+          <div class="card reveal"><span class="emoji">📱</span><h3>Billetera “caliente”</h3><p>Una app conectada a internet. Cómoda para el día a día, como llevar algo de dinero en la cartera.</p></div>
+          <div class="card reveal"><span class="emoji">🧊</span><h3>Billetera “fría”</h3><p>Un dispositivo o papel desconectado de internet. Más segura frente a ataques, como una caja fuerte.</p></div>
+          <div class="card reveal"><span class="emoji">🏦</span><h3>Custodia de terceros</h3><p>Si tus bitcoins están en una plataforma, la clave la guarda ella. Dependes de que sea fiable.</p></div>
+        </div>
+        <div class="analogy reveal">
+          <p><strong>Analogía:</strong> tu dirección es un buzón de cristal en plena calle: todos pueden ver lo que hay dentro y meter cartas, pero solo tú tienes la llave para sacarlas. Firmar una transacción es demostrar que tienes la llave sin enseñarla.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HALVING -->
+    <section id="halving">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">6 · Escasez</span>
+          <h2>Por qué solo hay 21 millones y qué es el halving</h2>
+          <p class="lead">El programa de Bitcoin fija cuántas monedas nuevas se crean en cada bloque. Cada 210.000 bloques (unos 4 años) esa cantidad se reduce a la mitad. A eso se le llama <strong>halving</strong> (“reducción a la mitad”).</p>
+        </div>
+        <div class="analogy reveal">
+          <p><strong>Analogía:</strong> imagina una pizza. Te comes la mitad, luego la mitad de lo que queda, luego la mitad de eso… Por mucho que sigas, nunca te comes más de una pizza. Con Bitcoin pasa igual: al ir sumando mitades cada vez más pequeñas, el total se acerca a 21 millones pero nunca lo supera.</p>
+        </div>
+
+        <div class="demo halving reveal">
+          <div class="demo-head"><h3>🧪 Demo: viaja por los halvings</h3></div>
+          <label for="era" class="demo-hint" style="display:block;margin:0">Mueve el control para ver cómo cambia la recompensa por bloque:</label>
+          <input type="range" id="era" min="0" max="8" value="4" step="1">
+          <div class="ticks" aria-hidden="true"><span>2009</span><span>2024</span><span>2041</span></div>
+          <div class="stats">
+            <div class="stat"><div class="label">Desde</div><div class="value" id="s-year">—</div></div>
+            <div class="stat"><div class="label">Recompensa por bloque</div><div class="value" id="s-reward">—</div></div>
+            <div class="stat"><div class="label">Nuevos al día (aprox.)</div><div class="value" id="s-day">—</div></div>
+          </div>
+          <div class="bar" role="img" id="bar-wrap" aria-label="Porcentaje de bitcoins creados"><div class="bar-fill" id="bar"></div></div>
+          <p class="bar-caption" id="s-total"></p>
+          <div class="rewards" id="rewards" aria-hidden="true"></div>
+          <p class="demo-hint" style="margin-top:36px">Las fechas futuras son aproximadas: dependen de lo rápido que se minen los bloques. Se calcula que el último satoshi se creará hacia el año 2140. A partir de ahí, los mineros cobrarán solo con las comisiones.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. VENTAJAS, RIESGOS Y FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="reveal">
+          <span class="kicker">7 · Con los pies en la tierra</span>
+          <h2>Ventajas, riesgos y preguntas frecuentes</h2>
+          <p class="lead">Bitcoin tiene características interesantes, pero también riesgos importantes. Conviene conocer ambos lados.</p>
+        </div>
+        <div class="two">
+          <div class="card pros reveal">
+            <h3>👍 Ventajas</h3>
+            <ul class="list">
+              <li>Funciona 24/7 en todo el mundo, sin necesidad de un banco.</li>
+              <li>Las reglas son públicas y la emisión está limitada.</li>
+              <li>Es muy difícil de censurar o falsificar.</li>
+              <li>Cualquiera puede verificar las cuentas por sí mismo.</li>
+            </ul>
+          </div>
+          <div class="card cons reveal">
+            <h3>⚠️ Riesgos</h3>
+            <ul class="list">
+              <li><strong>Precio muy volátil:</strong> puede subir o bajar mucho en poco tiempo.</li>
+              <li><strong>Errores irreversibles:</strong> si envías a una dirección equivocada o pierdes la clave, no hay a quién reclamar.</li>
+              <li><strong>Estafas:</strong> abundan los fraudes que prometen ganancias fáciles.</li>
+              <li><strong>Regulación cambiante</strong> según el país, y consumo energético de la minería.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq">
+          <details class="reveal"><summary>¿Bitcoin es anónimo?</summary><p>No del todo. Es <em>seudónimo</em>: las direcciones no llevan tu nombre, pero todas las transacciones son públicas. Si una dirección se vincula a tu identidad (por ejemplo, en una plataforma que te pidió el DNI), se puede rastrear su historial.</p></details>
+          <details class="reveal"><summary>¿Se puede hackear Bitcoin?</summary><p>La red en sí ha funcionado sin interrupciones graves desde 2009. Lo que sí se “hackea” son personas y plataformas: contraseñas robadas, webs falsas o empresas que custodian fondos y quiebran o son atacadas.</p></details>
+          <details class="reveal"><summary>¿Quién decide el precio?</summary><p>Nadie en concreto. El precio sale de lo que unas personas están dispuestas a pagar y otras a aceptar en cada momento, como en una subasta continua.</p></details>
+          <details class="reveal"><summary>¿Tengo que comprar un bitcoin entero?</summary><p>No. Un bitcoin se divide en 100.000.000 de satoshis, así que se pueden usar fracciones muy pequeñas.</p></details>
+          <details class="reveal"><summary>¿Qué pasa si pierdo mi clave privada?</summary><p>Si no tienes la frase de recuperación, esos bitcoins quedan inaccesibles para siempre. No existe un “he olvidado mi contraseña”. Se estima que millones de bitcoins se han perdido así.</p></details>
+          <details class="reveal"><summary>¿Bitcoin y “blockchain” son lo mismo?</summary><p>No. La blockchain es la tecnología (el libro de cuentas encadenado). Bitcoin es la primera y más conocida aplicación de esa tecnología.</p></details>
+          <details class="reveal"><summary>¿Cómo detecto una estafa?</summary><p>Desconfía de quien te prometa ganancias garantizadas, te meta prisa, te pida tu frase de recuperación o te pida enviar bitcoins para “recibir el doble”. Nadie legítimo te pedirá jamás tu clave privada.</p></details>
+        </div>
+
+        <div class="disclaimer reveal" role="note" style="margin-top:32px">
+          <span aria-hidden="true">📚</span>
+          <div><strong>Recuerda:</strong> esta página es solo divulgativa. No ofrece consejos de inversión. Antes de tomar cualquier decisión financiera, infórmate en fuentes oficiales y, si lo necesitas, consulta con un profesional independiente.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Bitcoin explicado fácil · Contenido educativo, no constituye asesoramiento financiero.
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+    document.body.classList.remove("no-js");
+
+    /* ---------------- SHA-256 (implementación propia, sin librerías) ---------------- */
+    var K = [], H0 = [];
+    (function () {
+      var n = 2, c = 0;
+      function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+      while (c < 64) {
+        var prime = true;
+        for (var i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+        if (prime) { if (c < 8) H0[c] = frac(Math.pow(n, 1 / 2)); K[c] = frac(Math.pow(n, 1 / 3)); c++; }
+        n++;
+      }
+    })();
+    var encoder = new TextEncoder();
+    var W = new Int32Array(64);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    function sha256(str) {
+      var bytes = encoder.encode(str), l = bytes.length;
+      var total = ((l + 9 + 63) >> 6) << 6;
+      var buf = new Uint8Array(total);
+      buf.set(bytes); buf[l] = 0x80;
+      var dv = new DataView(buf.buffer);
+      dv.setUint32(total - 8, Math.floor(l / 0x20000000));
+      dv.setUint32(total - 4, (l * 8) >>> 0);
+      var h = H0.slice();
+      for (var off = 0; off < total; off += 64) {
+        var t;
+        for (t = 0; t < 16; t++) W[t] = dv.getInt32(off + t * 4);
+        for (t = 16; t < 64; t++) {
+          var w15 = W[t - 15], w2 = W[t - 2];
+          var s0 = rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >>> 3);
+          var s1 = rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+        }
+        var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (t = 0; t < 64; t++) {
+          var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          var ch = (e & f) ^ (~e & g);
+          var t1 = (hh + S1 + ch + K[t] + W[t]) | 0;
+          var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          var maj = (a & b) ^ (a & c) ^ (b & c);
+          var t2 = (S0 + maj) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+        h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+      }
+      var out = "";
+      for (var k = 0; k < 8; k++) out += ("00000000" + (h[k] >>> 0).toString(16)).slice(-8);
+      return out;
+    }
+    window.sha256 = sha256;
+
+    /* ---------------- Tema claro/oscuro ---------------- */
+    var root = document.documentElement;
+    var themeBtn = document.getElementById("theme-btn");
+    var moon = document.getElementById("icon-moon"), sun = document.getElementById("icon-sun");
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    function isDark() {
+      var t = root.getAttribute("data-theme");
+      return t ? t === "dark" : mq.matches;
+    }
+    function syncIcon() { var d = isDark(); moon.hidden = d; sun.hidden = !d; }
+    try { var saved = localStorage.getItem("theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+    syncIcon();
+    mq.addEventListener && mq.addEventListener("change", syncIcon);
+    themeBtn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      syncIcon();
+    });
+
+    /* ---------------- Menú móvil ---------------- */
+    var menuBtn = document.getElementById("menu-btn"), links = document.getElementById("nav-links");
+    menuBtn.addEventListener("click", function () {
+      var open = links.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open);
+    });
+    links.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") { links.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+    });
+
+    /* ---------------- Animaciones al hacer scroll ---------------- */
+    var reveals = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add("visible"); });
+    }
+
+    /* ---------------- Enlace activo + barra de progreso ---------------- */
+    var navAnchors = Array.prototype.slice.call(links.querySelectorAll("a"));
+    var sections = navAnchors.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+    var progress = document.getElementById("progress");
+    function onScroll() {
+      var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+      var current = -1, line = y + window.innerHeight * 0.35;
+      sections.forEach(function (s, i) { if (s.offsetTop <= line) current = i; });
+      navAnchors.forEach(function (a, i) { a.classList.toggle("active", i === current); });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+
+    /* ---------------- Mini demo de hash ---------------- */
+    var hashInput = document.getElementById("hash-input"), hashOut = document.getElementById("hash-output");
+    function updateHash() { hashOut.textContent = sha256(hashInput.value); }
+    hashInput.addEventListener("input", updateHash);
+    updateHash();
+
+    /* ---------------- Demo de blockchain ---------------- */
+    var DIFFICULTY = "000";
+    var GENESIS_PREV = "0".repeat(64);
+    var initialData = [
+      "Bloque inicial de la cadena",
+      "Ana paga 0,01 BTC a Luis",
+      "Luis paga 0,005 BTC a Marta",
+      "Marta paga 0,002 BTC a Pedro",
+      "Pedro paga 0,001 BTC a Ana"
+    ];
+    var blocks = [];
+    var chainEl = document.getElementById("chain");
+
+    function blockHash(i) {
+      var b = blocks[i];
+      return sha256(i + "|" + b.prev + "|" + b.data + "|" + b.nonce);
+    }
+    function mine(i) {
+      var b = blocks[i];
+      for (var n = 0; n < 5000000; n++) {
+        b.nonce = n;
+        if (blockHash(i).indexOf(DIFFICULTY) === 0) return;
+      }
+    }
+    function fmtHash(hash) {
+      var z = 0; while (z < hash.length && hash[z] === "0") z++;
+      return '<span class="zeros">' + hash.slice(0, z) + "</span>" + hash.slice(z);
+    }
+    function recompute() {
+      var chainOk = true;
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        b.prev = i === 0 ? GENESIS_PREV : blocks[i - 1].hash;
+        b.hash = blockHash(i);
+        var ok = chainOk && b.hash.indexOf(DIFFICULTY) === 0;
+        if (!ok) chainOk = false;
+        var el = b.el;
+        el.classList.toggle("invalid", !ok);
+        el.querySelector(".badge").textContent = ok ? "Válido" : "Inválido";
+        el.querySelector(".nonce").value = b.nonce;
+        el.querySelector(".prev").innerHTML = fmtHash(b.prev);
+        el.querySelector(".self").innerHTML = fmtHash(b.hash);
+      }
+    }
+    function build() {
+      chainEl.innerHTML = "";
+      blocks = initialData.map(function (d, i) {
+        var el = document.createElement("div");
+        el.className = "block";
+        el.innerHTML =
+          '<div class="block-top"><span class="block-title">Bloque #' + (i + 1) + '</span><span class="badge">Válido</span></div>' +
+          '<div class="field"><label for="data-' + i + '">Datos</label><textarea id="data-' + i + '" rows="2"></textarea></div>' +
+          '<div class="field"><label for="nonce-' + i + '">Nonce (número de prueba)</label><input id="nonce-' + i + '" class="nonce" type="number" min="0"></div>' +
+          '<div class="field"><label>Huella del bloque anterior</label><div class="hash prev"></div></div>' +
+          '<div class="field"><label>Huella de este bloque</label><div class="hash self"></div></div>' +
+          '<button class="btn small mine-btn" type="button">⛏️ Minar</button>';
+        el.querySelector("textarea").value = d;
+        chainEl.appendChild(el);
+        return { data: d, nonce: 0, prev: "", hash: "", el: el };
+      });
+      // Minar la cadena inicial para que arranque válida
+      for (var i = 0; i < blocks.length; i++) {
+        blocks[i].prev = i === 0 ? GENESIS_PREV : blocks[i - 1].hash;
+        mine(i);
+        blocks[i].hash = blockHash(i);
+      }
+      blocks.forEach(function (b, i) {
+        b.el.querySelector("textarea").addEventListener("input", function (e) { b.data = e.target.value; recompute(); });
+        b.el.querySelector(".nonce").addEventListener("input", function (e) { b.nonce = parseInt(e.target.value, 10) || 0; recompute(); });
+        var btn = b.el.querySelector(".mine-btn");
+        btn.addEventListener("click", function () {
+          btn.disabled = true; btn.textContent = "⏳ Minando…";
+          setTimeout(function () {
+            var t0 = performance.now();
+            b.prev = i === 0 ? GENESIS_PREV : blocks[i - 1].hash;
+            mine(i);
+            recompute();
+            var ms = Math.max(1, Math.round(performance.now() - t0));
+            btn.disabled = false; btn.textContent = "✅ Minado (" + (b.nonce + 1).toLocaleString("es-ES") + " intentos, " + ms + " ms)";
+            setTimeout(function () { btn.textContent = "⛏️ Minar"; }, 2500);
+          }, 30);
+        });
+      });
+      recompute();
+    }
+    document.getElementById("reset-chain").addEventListener("click", build);
+    build();
+
+    /* ---------------- Demo de halving ---------------- */
+    var eraInput = document.getElementById("era");
+    var rewardsEl = document.getElementById("rewards");
+    var MAX_ERA = 8;
+    var years = ["2009", "2012", "2016", "2020", "2024", "~2028", "~2032", "~2036", "~2040"];
+    var bars = [];
+    for (var e = 0; e <= MAX_ERA; e++) {
+      var bar = document.createElement("div");
+      bar.style.height = (100 / Math.pow(2, e)) + "%";
+      bar.innerHTML = "<span>" + years[e].replace("~", "") + "</span>";
+      rewardsEl.appendChild(bar);
+      bars.push(bar);
+    }
+    function fmtNum(n, dec) { return n.toLocaleString("es-ES", { maximumFractionDigits: dec }); }
+    function updateHalving() {
+      var era = parseInt(eraInput.value, 10);
+      var reward = 50 / Math.pow(2, era);
+      var minedAtEnd = 0;
+      for (var i = 0; i <= era; i++) minedAtEnd += 210000 * 50 / Math.pow(2, i);
+      var pct = minedAtEnd / 21000000 * 100;
+      document.getElementById("s-year").textContent = years[era];
+      document.getElementById("s-reward").textContent = fmtNum(reward, 8) + " ₿";
+      document.getElementById("s-day").textContent = fmtNum(reward * 144, 2) + " ₿";
+      document.getElementById("bar").style.width = pct + "%";
+      document.getElementById("bar-wrap").setAttribute("aria-label", "Al terminar esta etapa se habrá creado el " + fmtNum(pct, 2) + "% de los bitcoins");
+      document.getElementById("s-total").textContent =
+        "Al terminar esta etapa se habrán creado unos " + fmtNum(Math.round(minedAtEnd), 0) +
+        " bitcoins, el " + fmtNum(pct, 2) + " % del máximo de 21 millones.";
+      bars.forEach(function (b, i) { b.classList.toggle("on", i <= era); });
+    }
+    eraInput.addEventListener("input", updateHalving);
+    updateHalving();
+  })();
+  </script>
 </body>
 </html>
