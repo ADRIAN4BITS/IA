@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Es peligroso el software open source? Argumentos a favor y en contra</title>
+  <meta name="description" content="Análisis equilibrado de los riesgos del software de código abierto: casos reales, argumentos a favor y en contra, y buenas prácticas para usarlo con seguridad.">
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --bg-alt: #eef1f5;
+      --surface: #ffffff;
+      --text: #1b1e24;
+      --muted: #5a6170;
+      --border: #dfe3ea;
+      --accent: #3a5bd9;
+      --accent-soft: #e6ebfc;
+      --ok: #1f8a4c;
+      --ok-soft: #e3f4ea;
+      --bad: #c4352b;
+      --bad-soft: #fbe6e4;
+      --warn: #b7791f;
+      --warn-soft: #fbf1dc;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+      --radius: 16px;
+      --nav-h: 60px;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1115; --bg-alt: #151820; --surface: #1b1f28; --text: #e9ecf2; --muted: #a0a7b5;
+        --border: #2b313d; --accent: #8aa2ff; --accent-soft: #1d2440;
+        --ok: #4cc584; --ok-soft: #13271c; --bad: #ff6b5f; --bad-soft: #321a18;
+        --warn: #e9b45a; --warn-soft: #2e2512;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1115; --bg-alt: #151820; --surface: #1b1f28; --text: #e9ecf2; --muted: #a0a7b5;
+      --border: #2b313d; --accent: #8aa2ff; --accent-soft: #1d2440;
+      --ok: #4cc584; --ok-soft: #13271c; --bad: #ff6b5f; --bad-soft: #321a18;
+      --warn: #e9b45a; --warn-soft: #2e2512;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0 0 .5rem; }
+    h3 { font-size: 1.08rem; margin: 0 0 .4rem; }
+    p { margin: 0 0 1rem; }
+    code { font-family: var(--mono); font-size: .88em; background: var(--bg-alt); padding: .1em .35em; border-radius: 6px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 10; height: var(--nav-h);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: saturate(160%) blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .wrap { display: flex; align-items: center; gap: 16px; height: 100%; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); white-space: nowrap; }
+    .links { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+    .links a {
+      text-decoration: none; color: var(--muted); font-size: .92rem; padding: 6px 10px;
+      border-radius: 8px; white-space: nowrap;
+    }
+    .links a:hover { background: var(--bg-alt); color: var(--text); }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 10px; height: 36px; min-width: 36px; cursor: pointer; font-size: 1rem;
+    }
+
+    /* Sections */
+    header.hero { padding: 72px 0 48px; }
+    header.hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 1rem; max-width: 820px; }
+    .tag {
+      display: inline-block; font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 1rem;
+    }
+    section { padding: 56px 0; }
+    section.alt { background: var(--bg-alt); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .grid { display: grid; gap: 16px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .stats { margin-top: 32px; }
+    .stat b { display: block; font-size: 1.9rem; color: var(--accent); }
+    .stat span { color: var(--muted); font-size: .95rem; }
+
+    /* Pros / cons */
+    .side h3.title { font-size: 1.3rem; display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .pill { font-size: .8rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+    .side.pro .pill { background: var(--ok-soft); color: var(--ok); }
+    .side.con .pill { background: var(--bad-soft); color: var(--bad); }
+    .arg { border-left: 4px solid var(--border); padding: 4px 0 4px 14px; margin-bottom: 18px; }
+    .side.pro .arg { border-color: var(--ok); }
+    .side.con .arg { border-color: var(--bad); }
+    .arg p { margin: 0; color: var(--muted); font-size: .97rem; }
+
+    /* Timeline */
+    .timeline { position: relative; margin-top: 24px; }
+    .timeline::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+    .event { position: relative; padding-left: 52px; margin-bottom: 20px; }
+    .event .dot {
+      position: absolute; left: 8px; top: 22px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--bad); border: 4px solid var(--bg);
+    }
+    .event .year { font-family: var(--mono); font-size: .85rem; color: var(--bad); font-weight: 700; }
+    .event .kind { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .event p { color: var(--muted); margin: .4rem 0 0; font-size: .97rem; }
+    .event .lesson { margin-top: .6rem; font-size: .92rem; color: var(--text); }
+
+    /* Myth table */
+    .myths { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .myths th, .myths td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: .96rem; }
+    .myths th { background: var(--accent-soft); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+    .myths tr:last-child td { border-bottom: 0; }
+
+    /* Checklist */
+    .check label {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); margin-bottom: 10px; cursor: pointer;
+    }
+    .check input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+    .check small { display: block; color: var(--muted); }
+    .meter { height: 12px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
+    .meter div { height: 100%; width: 0; background: var(--bad); transition: width .3s, background .3s; }
+    .verdict { position: sticky; top: calc(var(--nav-h) + 16px); }
+    .verdict b#score { font-size: 2.2rem; }
+
+    .callout { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 16px 18px; border-radius: 0 12px 12px 0; }
+    footer { padding: 40px 0; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--border); }
+    @media (max-width: 640px) { .brand span { display: none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#inicio">🔓 <span>Open source: ¿riesgo?</span></a>
+    <div class="links">
+      <a href="#contexto">Contexto</a>
+      <a href="#debate">A favor / En contra</a>
+      <a href="#casos">Casos reales</a>
+      <a href="#mitos">Mitos</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#conclusion">Conclusión</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema">🌓</button>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <span class="tag">Seguridad del software</span>
+    <h1>¿Es peligroso usar herramientas open source?</h1>
+    <p class="lead">El código abierto sostiene casi todo internet: servidores, móviles, coches y la mayoría de apps. Pero también ha protagonizado algunos de los incidentes de seguridad más graves de la última década. Aquí tienes los argumentos de ambos lados, casos reales y una guía práctica para decidir.</p>
+    <div class="grid g3 stats">
+      <div class="card stat"><b>~90 %</b><span>de las aplicaciones modernas incluyen componentes open source</span></div>
+      <div class="card stat"><b>70–80 %</b><span>del código de una app típica procede de dependencias de terceros</span></div>
+      <div class="card stat"><b>1 persona</b><span>mantiene, a menudo sin cobrar, muchos proyectos críticos</span></div>
+    </div>
+    <p style="margin-top:12px;color:var(--muted);font-size:.85rem">Cifras aproximadas, basadas en informes del sector (Synopsys OSSRA, Linux Foundation, Sonatype). Varían según el estudio.</p>
+  </div>
+</header>
+
+<section class="alt" id="contexto">
+  <div class="wrap">
+    <h2>Primero, ¿qué es el open source?</h2>
+    <p class="lead">Software cuyo código fuente es público: cualquiera puede leerlo, modificarlo y redistribuirlo según su licencia (MIT, GPL, Apache…). Ejemplos: Linux, Firefox, Python, VLC, LibreOffice, Kubernetes, o modelos de IA con pesos abiertos.</p>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="card">
+        <h3>👀 La teoría: “muchos ojos”</h3>
+        <p style="color:var(--muted);margin:0">La “ley de Linus” dice que, con suficientes ojos, todos los errores son superficiales. Si el código es público, más gente puede detectar fallos y puertas traseras.</p>
+      </div>
+      <div class="card">
+        <h3>🙈 La realidad: “nadie mira”</h3>
+        <p style="color:var(--muted);margin:0">Que el código <em>pueda</em> ser revisado no significa que <em>se</em> revise. Muchos proyectos críticos tienen uno o dos voluntarios y casi ninguna auditoría formal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="debate">
+  <div class="wrap">
+    <h2>El debate: argumentos a favor y en contra</h2>
+    <p class="lead">“A favor” = el open source es <strong>seguro</strong> o más seguro que la alternativa. “En contra” = el open source supone <strong>un peligro</strong> real.</p>
+    <div class="grid g2" style="margin-top:28px">
+      <div class="card side pro">
+        <h3 class="title">✅ A favor <span class="pill">Es seguro</span></h3>
+        <div class="arg"><h3>Transparencia verificable</h3><p>Cualquiera puede auditar el código. En el software cerrado debes confiar a ciegas en el fabricante.</p></div>
+        <div class="arg"><h3>Parches rápidos</h3><p>Cuando se descubre un fallo, la comunidad suele publicar arreglos en horas o días, sin esperar al calendario de una empresa.</p></div>
+        <div class="arg"><h3>Sin dependencia de un proveedor</h3><p>Si la empresa que lo creó desaparece, el proyecto puede continuar (forks). Evita el “vendor lock-in”.</p></div>
+        <div class="arg"><h3>Probado a escala</h3><p>Linux, OpenSSL u OpenSSH se usan en miles de millones de dispositivos: están sometidos a una presión real enorme.</p></div>
+        <div class="arg"><h3>La propia xz lo demuestra</h3><p>La puerta trasera de xz (2024) se descubrió precisamente porque el código y su comportamiento eran observables por un tercero.</p></div>
+        <div class="arg"><h3>El cerrado también falla</h3><p>SolarWinds, MOVEit o los fallos de Exchange muestran que el software propietario no es inmune; simplemente lo ves menos.</p></div>
+      </div>
+      <div class="card side con">
+        <h3 class="title">⚠️ En contra <span class="pill">Es un peligro</span></h3>
+        <div class="arg"><h3>Ataques a la cadena de suministro</h3><p>Paquetes maliciosos en npm, PyPI o similares; typosquatting (<code>reqeusts</code> en vez de <code>requests</code>) y mantenedores comprometidos.</p></div>
+        <div class="arg"><h3>Mantenedores agotados</h3><p>Proyectos críticos dependen de voluntarios sin financiación. El cansancio abre la puerta a la ingeniería social (caso xz).</p></div>
+        <div class="arg"><h3>Dependencias en cascada</h3><p>Instalas 1 librería y arrastras 300. Nadie revisa todas, y un solo eslabón débil compromete el conjunto.</p></div>
+        <div class="arg"><h3>Los atacantes también leen el código</h3><p>La transparencia ayuda a defensores… y a quien busca vulnerabilidades para explotarlas antes del parche.</p></div>
+        <div class="arg"><h3>Sin responsable ni garantía</h3><p>La mayoría de licencias dicen “se proporciona TAL CUAL”. No hay soporte contractual ni a quién reclamar.</p></div>
+        <div class="arg"><h3>Proyectos abandonados</h3><p>Muchos paquetes dejan de actualizarse y siguen instalándose durante años con fallos conocidos.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="casos">
+  <div class="wrap">
+    <h2>Casos reales que alimentan el debate</h2>
+    <p class="lead">Incidentes documentados que muestran cómo puede fallar el modelo… y cómo reaccionó la comunidad.</p>
+    <div class="timeline">
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2014</span> · <span class="kind">Vulnerabilidad</span>
+        <h3>Heartbleed (OpenSSL)</h3>
+        <p>Un error en OpenSSL permitía leer memoria de servidores, incluidas contraseñas y claves privadas. Afectó a una parte enorme de la web HTTPS. OpenSSL lo mantenían muy pocas personas con escasos fondos.</p>
+        <p class="lesson">💡 Lección: dio origen a la Core Infrastructure Initiative para financiar proyectos críticos.</p>
+      </div>
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2016</span> · <span class="kind">Fragilidad</span>
+        <h3>left-pad (npm)</h3>
+        <p>Un desarrollador retiró un paquete de 11 líneas y rompió la compilación de miles de proyectos, incluidos los de grandes empresas.</p>
+        <p class="lesson">💡 Lección: las micro-dependencias son un riesgo; npm cambió sus reglas de retirada de paquetes.</p>
+      </div>
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2018</span> · <span class="kind">Cadena de suministro</span>
+        <h3>event-stream (npm)</h3>
+        <p>El mantenedor cedió el proyecto a un desconocido, que añadió código para robar carteras de criptomonedas de una aplicación concreta.</p>
+        <p class="lesson">💡 Lección: cambiar de mantenedor es un momento crítico de confianza.</p>
+      </div>
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2021</span> · <span class="kind">Vulnerabilidad</span>
+        <h3>Log4Shell (Apache Log4j)</h3>
+        <p>Un fallo en una librería de logging de Java permitía ejecutar código remoto con solo enviar un texto. Estaba presente en millones de sistemas, muchos sin saber que la usaban.</p>
+        <p class="lesson">💡 Lección: hay que saber qué llevas dentro (inventario de software o SBOM).</p>
+      </div>
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2022</span> · <span class="kind">Protestware / sabotaje</span>
+        <h3>colors.js, faker.js y node-ipc</h3>
+        <p>Mantenedores alteraron deliberadamente sus propios paquetes: unos para romperlos en protesta, otro para borrar archivos en equipos de ciertos países.</p>
+        <p class="lesson">💡 Lección: fijar versiones y no actualizar a ciegas.</p>
+      </div>
+      <div class="event card"><span class="dot"></span>
+        <span class="year">2024</span> · <span class="kind">Puerta trasera</span>
+        <h3>xz-utils</h3>
+        <p>Durante unos dos años, un atacante se ganó la confianza del mantenedor de xz y logró introducir una puerta trasera que podía afectar a SSH en Linux. Un ingeniero la detectó por casualidad al notar un retraso de medio segundo, antes de que llegara a la mayoría de distribuciones estables.</p>
+        <p class="lesson">💡 Lección: sirve de argumento para ambos lados — el ataque fue posible por la fragilidad del modelo, y se descubrió gracias a su apertura.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mitos">
+  <div class="wrap">
+    <h2>Mitos frecuentes</h2>
+    <table class="myths">
+      <thead><tr><th>Mito</th><th>Realidad</th></tr></thead>
+      <tbody>
+        <tr><td>“Open source = gratis = mala calidad”</td><td>Gran parte de la infraestructura mundial (Linux, PostgreSQL, Kubernetes) es open source y de altísima calidad.</td></tr>
+        <tr><td>“Si es público, alguien ya lo revisó”</td><td>No necesariamente. Muchos proyectos populares nunca han tenido una auditoría profesional.</td></tr>
+        <tr><td>“El software cerrado es más seguro porque nadie ve el código”</td><td>La “seguridad por oscuridad” no protege: los atacantes analizan binarios igualmente.</td></tr>
+        <tr><td>“Si tiene muchas estrellas en GitHub es fiable”</td><td>Las estrellas miden popularidad, no seguridad. Incluso pueden comprarse.</td></tr>
+        <tr><td>“El problema es el código abierto”</td><td>El problema suele ser la <em>gestión</em>: dependencias sin control, sin actualizar y sin financiación.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="alt" id="checklist">
+  <div class="wrap">
+    <h2>Checklist: ¿es seguro <em>este</em> proyecto?</h2>
+    <p class="lead">Marca lo que cumple la herramienta open source que quieres usar y obtén una estimación orientativa del riesgo.</p>
+    <div class="grid g2" style="margin-top:24px;align-items:start">
+      <div class="check" id="checks">
+        <label><input type="checkbox" data-w="15"><span>Tiene actividad reciente<small>Commits o versiones en los últimos 6 meses.</small></span></label>
+        <label><input type="checkbox" data-w="15"><span>Más de un mantenedor activo<small>Reduce el riesgo de abandono y de ingeniería social.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Política de seguridad publicada<small>Archivo <code>SECURITY.md</code> o canal para reportar fallos.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Respaldo de una fundación o empresa<small>Apache, Linux Foundation, OpenSSF, etc.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Pocas dependencias<small>Cuantas menos, menor superficie de ataque.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Versiones firmadas o verificables<small>Firmas, checksums o builds reproducibles.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Buena puntuación en OpenSSF Scorecard<small>Herramienta gratuita que evalúa prácticas de seguridad.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Lo descargas de la fuente oficial<small>Y has comprobado que el nombre del paquete es exacto.</small></span></label>
+        <label><input type="checkbox" data-w="10"><span>Fijas versiones y las actualizas con revisión<small>Lockfiles + herramientas como Dependabot o Renovate.</small></span></label>
+      </div>
+      <div class="card verdict">
+        <h3>Nivel de confianza</h3>
+        <b id="score">0</b><span style="color:var(--muted)"> / 100</span>
+        <div class="meter"><div id="bar"></div></div>
+        <p id="msg" style="margin:.6rem 0 0">Marca los criterios para ver el resultado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion">
+  <div class="wrap">
+    <h2>Conclusión</h2>
+    <p class="lead">El open source no es intrínsecamente peligroso ni intrínsecamente seguro. Es una <strong>herramienta</strong>, y su riesgo depende de cómo se elige, se mantiene y se financia.</p>
+    <div class="grid g3" style="margin-top:24px">
+      <div class="card"><h3>👤 Si eres usuario</h3><p style="color:var(--muted);margin:0">Descarga solo de webs oficiales o tiendas de tu sistema, mantén las apps actualizadas y desconfía de “versiones modificadas”.</p></div>
+      <div class="card"><h3>💻 Si desarrollas</h3><p style="color:var(--muted);margin:0">Minimiza dependencias, usa lockfiles, escanea vulnerabilidades (npm audit, pip-audit, Dependabot) y genera un SBOM.</p></div>
+      <div class="card"><h3>🏢 Si eres una empresa</h3><p style="color:var(--muted);margin:0">Financia los proyectos de los que dependes, define una política de uso de open source y audita los componentes críticos.</p></div>
+    </div>
+    <div class="callout" style="margin-top:28px">
+      <strong>En una frase:</strong> el peligro no está en que el código sea abierto, sino en usarlo sin saber qué es, quién lo mantiene ni cómo se actualiza.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Página educativa. Contenido divulgativo, no constituye asesoramiento profesional de seguridad. ·
+    <a href="index.html">Ver también: Bitcoin, explicado fácil</a>
+  </div>
+</footer>
+
+<script>
+  // Tema claro/oscuro
+  const root = document.documentElement;
+  const saved = localStorage.getItem('theme');
+  if (saved) root.dataset.theme = saved;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme
+      ? root.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    localStorage.setItem('theme', root.dataset.theme);
+  });
+
+  // Checklist
+  const boxes = document.querySelectorAll('#checks input');
+  const score = document.getElementById('score');
+  const bar = document.getElementById('bar');
+  const msg = document.getElementById('msg');
+  function update() {
+    let s = 0, any = false;
+    boxes.forEach(b => { if (b.checked) { s += +b.dataset.w; any = true; } });
+    score.textContent = s;
+    bar.style.width = s + '%';
+    let color = 'var(--bad)', text = 'Riesgo alto: revisa a fondo antes de usarlo o busca alternativas.';
+    if (s >= 70) { color = 'var(--ok)'; text = 'Riesgo bajo: buenas señales. Mantén las actualizaciones bajo control.'; }
+    else if (s >= 40) { color = 'var(--warn)'; text = 'Riesgo medio: úsalo con precauciones (versiones fijadas, revisión de cambios).'; }
+    bar.style.background = color;
+    score.style.color = color;
+    msg.textContent = any ? text : 'Marca los criterios para ver el resultado.';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+</script>
+</body>
+</html>
